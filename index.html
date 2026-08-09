@@ -390,8 +390,9 @@
       </div>
       <div class="field">
         <label>Link del video (Google Drive u otro)</label>
-        <input type="text" id="fVideo" placeholder="https://drive.google.com/file/d/.../view?usp=sharing" />
+        <input type="text" id="fVideo" placeholder="https://drive.google.com/file/d/.../view?usp=sharing" oninput="checkVideoLink()" />
         <div class="field-hint">Pega el link de compartir tal cual lo copia Drive — la vitrina lo convierte sola al formato de reproducción.</div>
+        <div class="field-hint" id="videoWarning" style="color:#F2B94A; display:none;">⚠ Ese es un link de carpeta, no de un video. Abre el archivo del video dentro de la carpeta y copia el "Compartir" de ese archivo.</div>
       </div>
       <div class="checkbox-field">
         <input type="checkbox" id="fDestacada" />
@@ -434,11 +435,17 @@ const STORAGE_KEY = 'sustentaciones';
 const CONFIG_URL_KEY = 'escena_api_url';
 const CONFIG_TOKEN_KEY = 'escena_token';
 
+// URL pública de tu backend (Apps Script). No es secreta — cualquier visitante
+// la necesita para poder VER la vitrina. Solo el TOKEN (que cada quien pone
+// en su propio "Modo coordinador") habilita editar/agregar/eliminar.
+// Reemplaza el valor de abajo por tu URL real que termina en /exec.
+const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbx7u-zKJhAbVbM9cYEYCJ7NnQZT_kPN4VULpHDfSn4l5zCLzztA86HEnJ4H-UA_xhAWjw/exec';
+
 let items = [];
 let activePrograma = 'Todos';
 let editingId = null;
 let CONFIG = {
-  apiUrl: localStorage.getItem(CONFIG_URL_KEY) || '',
+  apiUrl: localStorage.getItem(CONFIG_URL_KEY) || DEFAULT_API_URL,
   token: localStorage.getItem(CONFIG_TOKEN_KEY) || '',
 };
 
@@ -453,6 +460,12 @@ function toast(msg){
 }
 
 function uid(){ return 's_' + Date.now() + '_' + Math.random().toString(36).slice(2,8); }
+
+function checkVideoLink(){
+  const val = document.getElementById('fVideo').value.trim();
+  const warn = document.getElementById('videoWarning');
+  warn.style.display = val.includes('/folders/') ? 'block' : 'none';
+}
 
 function driveEmbedUrl(link){
   if(!link) return '';
@@ -661,6 +674,7 @@ function openForm(id, presetPeriodo){
   }
   document.getElementById('videoBackdrop').classList.remove('open');
   backdrop.classList.add('open');
+  checkVideoLink();
 }
 function closeForm(){ document.getElementById('formBackdrop').classList.remove('open'); }
 
